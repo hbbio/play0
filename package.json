@@ -1,0 +1,56 @@
+{
+  "name": "play0",
+  "version": "0.1.0",
+  "description": "A Bun driver for testing local web apps in Chromium over a DevTools pipe.",
+  "author": "Henri Binsztok",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hbbio/play0.git"
+  },
+  "homepage": "https://github.com/hbbio/play0#readme",
+  "bugs": {
+    "url": "https://github.com/hbbio/play0/issues"
+  },
+  "keywords": [
+    "bun",
+    "chromium",
+    "devtools",
+    "cdp",
+    "browser",
+    "testing",
+    "e2e"
+  ],
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "scripts": {
+    "test": "bun test",
+    "test:unit": "bun test test/assertions.test.ts test/http.test.ts test/protocol.test.ts",
+    "typecheck": "bun check --no-script",
+    "format": "biome check --write src test package.json biome.json tsconfig.json",
+    "lint": "biome check --error-on-warnings src test package.json biome.json tsconfig.json",
+    "check": "bun run typecheck && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5"
+  }
+}

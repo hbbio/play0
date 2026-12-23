@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Verify browser on Linux
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends chromium chromium-sandbox fonts-liberation
+          fi
+
+      - name: Lint with Biome
+        run: |
+          bun add --global --ignore-scripts @biomejs/biome@2.6.11
+          PATH="$(bun pm bin --global):$PATH" bun run --bun lint
+
+      - name: Install Bun type definitions
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Typecheck and run tests
+        run: bun run check
+
+      - name: Verify package archive
+        run: bun pm pack --dry-run --ignore-scripts
