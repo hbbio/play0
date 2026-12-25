@@ -249,7 +249,6 @@ export class Browser {
       const chromiumProcess = spawn(
         executable,
         [
-          ...(options.headless === false ? [] : ["--headless"]),
           "--remote-debugging-pipe",
           `--user-data-dir=${join(directory, "profile")}`,
           "--no-first-run",
@@ -266,7 +265,8 @@ export class Browser {
           "--disable-crash-reporter",
           `--proxy-server=${proxy.url.origin}`,
           "--proxy-bypass-list=<-loopback>;127.0.0.1;localhost;[::1]",
-          "about:blank",
+          // Headless tests create their own pages, so skip the default profile's startup tab.
+          ...(options.headless === false ? ["about:blank"] : ["--headless", "--no-startup-window"]),
         ],
         {
           env: browserEnv(directory, options.headless !== false),

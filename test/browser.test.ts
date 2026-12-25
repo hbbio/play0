@@ -3,6 +3,7 @@ import { access } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { browserDirectory, browserEnv } from "../src/driver/browser";
+import { browserInternal } from "../src/driver/internal";
 import { BrowserTimeout, chromium, expect } from "../src/index";
 import { browserTest } from "./fixtures";
 
@@ -48,6 +49,21 @@ test("browserEnv isolates secrets and forwards display settings only when headed
     browserEnv("/tmp/play0-1", false, { ...source, XAUTHORITY: "/custom/auth" }).XAUTHORITY,
     "/custom/auth",
   );
+});
+
+browserTest("headless Chromium creates its first tab on demand", async (browser) => {
+  const { cdp } = browserInternal.get(browser);
+  async function pageCount() {
+    const { targetInfos } = await cdp.send<{ targetInfos: { type: string }[] }>(
+      "Target.getTargets",
+    );
+    return targetInfos.filter((target) => target.type === "page").length;
+  }
+
+  assert.equal(await pageCount(), 0);
+  const page = await browser.newPage();
+  assert.equal(await pageCount(), 1);
+  assert.equal(page.url(), "about:blank");
 });
 
 browserTest("implicit contexts close on failure or with the last tab", async (browser) => {
