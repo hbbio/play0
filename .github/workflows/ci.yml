@@ -29,13 +29,12 @@ jobs:
         with:
           bun-version: "1.4.5"
 
-      - name: Verify browser on Linux
+      - name: Use Google Chrome on Linux
         if: runner.os == 'Linux'
         run: |
-          if ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends chromium chromium-sandbox fonts-liberation
-          fi
+          # Ubuntu's AppArmor profile allows Chrome stable to create its sandbox.
+          google-chrome --version
+          echo "PLAY0_CHROMIUM=google-chrome" >> "$GITHUB_ENV"
 
       - name: Lint with Biome
         run: |
